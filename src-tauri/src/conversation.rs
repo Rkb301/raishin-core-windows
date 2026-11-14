@@ -306,7 +306,8 @@ mod tests {
     async fn cancellation_shutdown_and_single_generation_are_durable() {
         for shutdown in [false, true] {
             let dir = tempfile::tempdir().unwrap();
-            let (provider, closed) = conversation_provider::tests::fixture("", true);
+            let (provider, closed, stream_ready) =
+                conversation_provider::tests::fixture_with_stream_ready("", true);
             let mut chat = Conversations::new(dir.path().into());
             chat.providers.ollama = Ok(provider);
             chat.gpu_probe = || Ok(8192);
@@ -317,7 +318,12 @@ mod tests {
             let task = tokio::spawn(async move {
                 task_chat.send(&task_id, "Hello operator", |_| Ok(())).await
             });
-            tokio::time::sleep(Duration::from_millis(40)).await;
+            // Wait until the mock HTTP stream is established; wall-clock sleeps
+            // can cancel before any connection exists on a loaded CI runner.
+            tokio::task::spawn_blocking(move || stream_ready.recv_timeout(Duration::from_secs(5)))
+                .await
+                .unwrap()
+                .unwrap();
             assert!(chat.send(&id, "Concurrent", |_| Ok(())).await.is_err());
             assert!(chat.delete(&id, true).is_err());
             if shutdown {

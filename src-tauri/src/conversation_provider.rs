@@ -437,9 +437,21 @@ pub(crate) mod tests {
         stream: &'static str,
         stall: bool,
     ) -> (Ollama, std::sync::mpsc::Receiver<bool>) {
+        let (provider, closed, _stream_ready) = fixture_with_stream_ready(stream, stall);
+        (provider, closed)
+    }
+    pub(crate) fn fixture_with_stream_ready(
+        stream: &'static str,
+        stall: bool,
+    ) -> (
+        Ollama,
+        std::sync::mpsc::Receiver<bool>,
+        std::sync::mpsc::Receiver<()>,
+    ) {
         let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
         let endpoint = format!("http://{}", listener.local_addr().unwrap());
         let (tx, rx) = std::sync::mpsc::channel();
+        let (ready_tx, ready_rx) = std::sync::mpsc::channel();
         std::thread::spawn(move || {
             for index in 0..3 {
                 let (mut socket, _) = listener.accept().unwrap();
@@ -485,6 +497,7 @@ pub(crate) mod tests {
                     };
                     socket.write_all(header.as_bytes()).unwrap();
                     socket.flush().unwrap();
+                    let _ = ready_tx.send(());
                     if stall {
                         let closed = matches!(socket.read(&mut bytes), Ok(0))
                             || socket.take_error().ok().flatten().is_some();
@@ -497,7 +510,7 @@ pub(crate) mod tests {
         provider.endpoint = endpoint;
         provider.first_token = Duration::from_millis(100);
         provider.idle = Duration::from_millis(100);
-        (provider, rx)
+        (provider, rx, ready_rx)
     }
     #[tokio::test]
     async fn normal_malformed_disconnect_empty_and_timeout() {
