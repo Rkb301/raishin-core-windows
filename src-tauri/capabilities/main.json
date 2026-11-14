@@ -1,0 +1,13 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "main",
+  "description": "Only the packaged main console can invoke the finite Reality Console operations.",
+  "local": true,
+  "windows": ["main"],
+  "permissions": [
+    "allow-get-boot", "allow-set-preferences", "allow-collect-snapshot",
+    "allow-register-project", "allow-remove-project", "allow-scan-projects",
+    "allow-cancel-scan", "allow-project-status", "allow-set-launch-grant", "allow-launch-project", "allow-ui-ready",
+    "allow-chat-boot", "allow-chat-models", "allow-chat-create", "allow-chat-open", "allow-chat-rename", "allow-chat-delete", "allow-chat-send", "allow-chat-cancel"
+  ]
+}

@@ -1,0 +1,45 @@
+name: Verify Raishin Core Windows source
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  frontend:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Verify TypeScript
+        run: npm run typecheck
+      - name: Run frontend unit tests
+        run: npm test
+      - name: Build web UI
+        run: npm run build
+      - name: Verify theme tokens
+        run: node scripts/check-theme.mjs
+
+  rust:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions-rust-lang/setup-rust-toolchain@v1
+        with:
+          toolchain: '1.98.1'
+          target: x86_64-pc-windows-msvc
+          components: rustfmt
+      - name: Verify Rust formatting
+        run: cargo fmt --manifest-path src-tauri/Cargo.toml --check
+      - name: Run native Rust unit tests
+        run: cargo test --manifest-path src-tauri/Cargo.toml --locked

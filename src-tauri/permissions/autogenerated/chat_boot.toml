@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-chat-boot"
+description = "Enables the chat_boot command without any pre-configured scope."
+commands.allow = ["chat_boot"]
+
+[[permission]]
+identifier = "deny-chat-boot"
+description = "Denies the chat_boot command without any pre-configured scope."
+commands.deny = ["chat_boot"]

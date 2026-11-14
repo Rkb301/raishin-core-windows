@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-get-boot"
+description = "Enables the get_boot command without any pre-configured scope."
+commands.allow = ["get_boot"]
+
+[[permission]]
+identifier = "deny-get-boot"
+description = "Denies the get_boot command without any pre-configured scope."
+commands.deny = ["get_boot"]
